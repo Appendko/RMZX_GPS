@@ -212,6 +212,18 @@ Checked on 2026-12-23 by placing the player beside each spot in a scratch emulat
 
 The states before and after are in `tests/bosses.json`.
 
+### Between missions
+
+Sometimes the story sends the player somewhere while no mission is active. `data/story.json` lists these moments. A mission's "closed" flag is set when it is reported: `97` (2), `A0` (3), `A9` (4), `C2` (8), `C7` (9), `CA` (10), `CD` (11), `D1` (12), `DB` (14), `DE` (15).
+
+| When | What happens | Evidence |
+|---|---|---|
+| `97` and `A0` set | A call: come to the Guardian Base by transerver. Sets `A3` and `2E8` (transfer to the base). The data room between C-2 and D-1 cannot transfer, so the way leads on to D-2 | Call and flags seen in a scratch emulator |
+| `C2`, `C7`, `CA`, `CD` and `D1` set | A call: six Live Metals, come back to the base. The talk starts on reaching X-2 and sets `D9` (mission 14 offered) | Seen in a scratch emulator, flags set by hand |
+| Some of missions 8 to 12 reported | Mission 13 becomes active by itself (`D3`, then `D4`) | Seen on reporting; the exact condition is not known |
+| `DB` set | Mission 15 can be accepted | From a player; not seen in the test |
+| `DE` set | Mission 16 can be accepted at D-2 | From a player; not seen in the test |
+
 ### Quests with an item
 
 The item alone does not finish the quest. Bring it to the client **in human form** and talk until the client takes it (sometimes the first talk is only an introduction). That clears the item flag and sets the "done" flag; then report.

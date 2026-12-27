@@ -226,6 +226,20 @@ function createRouter(data) {
       ["Z", target].includes(letter(exit.to)) && (mission.kind === "mission" || !exit.key));
   }
 
+  // Between missions the story sometimes sends the player somewhere. data/story.json lists when:
+  // all "after" flags are set and no "until" flag is.
+  const storyStep = (flags) => data.story.find((s) => s.after.every((n) => flagSet(flags, n)) && !s.until.some((n) => flagSet(flags, n)));
+  function followStory(state, story, room, base) {
+    const isStation = (r) => (report_points[r] || {}).kind === "transerver";
+    const first = story.via && room !== story.via && (!story.area || areaOf(room)[0] !== "X");
+    const isGoal = first ? (r) => r === story.via : story.area ? (r) => areaOf(r) === story.area : isStation;
+    const path = findPath(room, isGoal, state.flags, null);
+    if (!path) return { ...base, status: "no_route", keys: [] };
+    const goal = story.area ? ["area:" + story.area] : ["transerver_room"], intro = story.intro;
+    if (!path.length) return { ...base, intro, goal, status: "arrived", keys: [story.area ? "arrived" : "accept_here"] };
+    return { ...base, intro, goal, steps: path.length, status: "route", keys: directions(state, path[0], room), arrow: exitArrow(state, room, path[0]) };
+  }
+
   // guide "full" leads all the way and tells what to do there; "route" only leads into the target's area.
   function navigate(state, guide = "full") {
     if (!state || !state.flags) return { status: "waiting", keys: [] };
@@ -234,7 +248,10 @@ function createRouter(data) {
     const here = room ? (report ? report.label : areaOf(room).replace("Z-2", "D-4")) : null;
     const mission = state.kind ? data.missions[state.objective] : null;
     const base = { here, hereKind: report ? report.kind : null, mission, steps: 0, goal: null, done: false, arrow: null };
-    if (!state.kind) return { ...base, status: "idle", keys: [] };
+    if (!state.kind) {
+      const story = room && storyStep(state.flags);
+      return story ? followStory(state, story, room, base) : { ...base, status: "idle", keys: [] };
+    }
     if (!mission || !room) return { ...base, status: "unknown", keys: [] };
 
     const done = goalReached(mission, state.flags);

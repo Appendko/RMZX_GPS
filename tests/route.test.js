@@ -285,3 +285,22 @@ test("quest items are where the game puts them", () => {
   assert.deepEqual(place(33), { area: "K-1", x: 214, y: 38.5 });
   assert.deepEqual(place(23), { area: "A-2", x: 63.5, y: 53.5 }); // the bird; the mushroom further right is the wrong thing
 });
+
+test("between missions: where the story sends the player", () => {
+  const at = (area, x, y, flags) => plain(area, x, y, 0, flags);
+  const afterC = [0x97, 0xa0, 0x2dc, 0x2dd, 0x2e8];
+  // After missions B and C: from the data room on through D-1 to D-2's transerver, then to the base.
+  const first = at("Z-1", 30, 70, afterC);
+  assert.deepEqual([first.intro, first.goal, first.keys.slice(-2)], ["story_base", ["area:X-2"], ["next", "area:D-1"]]);
+  assert.deepEqual(at("Z-1", 18, 94, [...afterC, 0x2df]).keys, ["use_transerver", "transfer_to", "area:X-1"]);
+  assert.equal(at("X-1", 40, 70, afterC).keys.at(-1), "area:X-2");
+  assert.equal(at("X-2", 46, 32, afterC).status, "arrived");
+  assert.equal(at("Z-1", 30, 70, [0x97, 0x2dc]).status, "idle"); // only one of the two
+  assert.equal(at("Z-1", 30, 70, [...afterC, 0xa9]).status, "idle"); // mission 4 is over: free choice
+  const six = [0x97, 0xa0, 0xa9, 0xc2, 0xc7, 0xca, 0xcd, 0xd1, 0x2dc, 0x2dd, 0x2df, 0x2e5, 0x2e8];
+  assert.deepEqual([at("Z-1", 18, 94, six).intro, at("Z-1", 18, 94, six).keys.at(-1)], ["story_base", "area:X-1"]);
+  assert.deepEqual(at("Z-1", 18, 94, [...six, 0xd9]).keys, ["accept_here"]); // M
+  assert.deepEqual(at("Z-1", 18, 94, [...six, 0xd9, 0xdb]).keys, ["accept_here"]); // O
+  assert.deepEqual(at("Z-1", 18, 358, [...six, 0xdb, 0xde]).keys, ["use_transerver", "transfer_to", "area:D-2"]); // the last one starts at D-2
+  assert.deepEqual(at("Z-1", 18, 94, [...six, 0xdb, 0xde]).keys, ["accept_here"]);
+});

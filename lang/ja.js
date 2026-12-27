@@ -38,6 +38,9 @@ GPS_LANG("ja", {
     target_here: "目的の場所はこのエリアです。",
     report_here: "ここでミッションの終了を報告してください。",
     goal_done: "目的を達成しました。報告に向かいましょう。",
+    story_base: "ガーディアンベースに戻ってください。",
+    story_accept: "トランスサーバーで次のミッションを受けてください。",
+    accept_here: "ここで次のミッションを受けてください。",
   },
   area: "エリア{area}。",
   screen: {

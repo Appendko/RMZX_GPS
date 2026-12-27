@@ -186,10 +186,36 @@ return function(data)
     return areaOf(room)
   end
 
+  -- Between missions: where the story sends the player (data/story.json), as in route.js.
+  local function storyStep(flags)
+    for _, s in ipairs(data.story) do
+      local on = true
+      for _, n in ipairs(s.after) do on = on and flagSet(flags, n) end
+      for _, n in ipairs(s["until"]) do on = on and not flagSet(flags, n) end
+      if on then return s end
+    end
+  end
+  local function followStory(state, story, room)
+    local first = story.via and room ~= story.via and not (story.area and areaOf(room):sub(1, 1) == "X")
+    local function isGoal(r)
+      if first then return r == story.via end
+      if story.area then return areaOf(r) == story.area end
+      return report[r] ~= nil and report[r].kind == "transerver"
+    end
+    local path = search(room, isGoal, state.flags, nil, false) or search(room, isGoal, state.flags, nil, true)
+    if not path then return { status = "no_route" } end
+    local goal = story.area or "TRANSERVER"
+    if #path == 0 then return { status = "arrived", goal = goal } end
+    return { status = "route", goal = goal, arrow = exitArrow(state, room, path[1]), via = path[1].warp or name(path[1].to), warp = path[1].warp ~= nil }
+  end
+
   local function navigate(state, guide)
     if not state or not state.flags then return { status = "waiting" } end
-    if state.kind == "" then return { status = "idle" } end
     local room, mission = locate(state), missions[state.objective]
+    if state.kind == "" then
+      local story = room and storyStep(state.flags)
+      return story and followStory(state, story, room) or { status = "idle" }
+    end
     if not mission or not room then return { status = "unknown" } end
     local done = goalReached(mission, state.flags)
     local step = not done and currentStep(mission, state.flags) or nil

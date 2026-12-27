@@ -38,6 +38,9 @@ GPS_LANG("zh-TW", {
     target_here: "目標就在這一區。",
     report_here: "請在這裡回報任務。",
     goal_done: "目標完成，請回去回報。",
+    story_base: "請回到守護者基地。",
+    story_accept: "請到傳送裝置接下一個任務。",
+    accept_here: "請在這裡接下一個任務。",
   },
   area: "{area} 區。",
   screen: {

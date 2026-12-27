@@ -40,6 +40,9 @@ GPS_LANG("en", {
     target_here: "The target is in this area.",
     report_here: "Report your mission here.",
     goal_done: "Objective complete. Go and report.",
+    story_base: "Return to the Guardian Base.",
+    story_accept: "Accept the next mission at a transerver.",
+    accept_here: "Accept the next mission here.",
   },
   area: "Area {area}.", // spoken for every area, such as "Area C-2."
 

@@ -1,0 +1,7 @@
+[
+  {"intro": "story_base", "after": [151, 160], "until": [162, 169], "area": "X-2", "via": "Z-1#4"},
+  {"intro": "story_base", "after": [194, 199, 202, 205, 209], "until": [217, 218, 219], "area": "X-2"},
+  {"intro": "story_accept", "after": [217], "until": [218, 219]},
+  {"intro": "story_accept", "after": [219], "until": [221, 222]},
+  {"intro": "story_accept", "after": [222], "until": [225], "via": "Z-1#4"}
+]

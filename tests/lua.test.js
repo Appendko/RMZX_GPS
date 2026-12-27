@@ -16,6 +16,11 @@ test("route.lua agrees with route.js", { skip: lua ? false : "Lua 5.4 is not ins
   const points = [...data.doors.doors.flatMap((d) => [d.a, d.b]), ...data.doors.seats];
   const used = [0x1b1, 0x197, ...Object.values(data.segments.report_points).map((r) => r.unlock_flag).filter(Boolean)];
   const cases = [];
+  for (const s of data.story) for (let i = 0; i < 60; i++) { // between missions
+    const p = pick(points), bytes = new Array(96).fill(0);
+    for (const n of [...s.after, ...used.filter(() => random(2))]) bytes[n >> 3] |= 1 << (n & 7);
+    cases.push({ area: id[p.area], x: p.x, y: p.y, px: p.x, py: p.y, kind: "", objective: 0, flags: bytes.map((b) => b.toString(16).padStart(2, "0")).join(""), guide: pick(["route", "full"]) });
+  }
   for (const [objective, m] of Object.entries(data.missions)) {
     const own = [m.pending_flag, ...(m.done_flags || []), ...(m.steps || []).flatMap((s) => [...(s.any_flag || []), s.when, ...s.places.map((p) => p.flag)])].filter(Boolean);
     for (let i = 0; i < 60; i++) {

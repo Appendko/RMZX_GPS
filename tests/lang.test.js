@@ -22,6 +22,7 @@ test("every phrase the router can use has words", () => {
   const missions = JSON.parse(fs.readFileSync(path.join(root, "data/missions.json"), "utf8"));
   for (const m of Object.values(missions)) for (const s of m.steps || []) assert.ok(packs.en.spoken["step_" + s.kind], s.kind);
   for (const key of ["target_here", "boss_room", "elevator_left", "elevator_right", "elevator_up", "elevator_down"]) assert.ok(packs.en.spoken[key], key);
+  for (const key of [...JSON.parse(fs.readFileSync(path.join(root, "data/story.json"), "utf8")).map((s) => s.intro), "accept_here"]) assert.ok(packs.en.spoken[key], key);
   for (const colour of ["yellow", "purple"]) assert.ok(packs.en.spoken["needs_" + colour]);
   for (const [, key] of source.matchAll(/"((?:go|door|exit|needs|use|transfer|data|transerver|report)_\w+|arrived|next)"/g))
     if (!["go_", "needs_", "report_points"].includes(key)) assert.ok(packs.en.spoken[key], key);

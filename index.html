@@ -78,7 +78,7 @@ function render() {
   $("goal").textContent = r.goal ? words(r.goal).replace(/[.。]$/, "") : "";
   $("arrow").hidden = !r.goal;
   $("steps").textContent = r.steps ? Voice.screen(lang, "steps", { steps: r.steps }) : "";
-  $("mission").textContent = m ? Voice.screen(lang, m.kind, { number: m.kind === "quest" ? m.number - 16 : m.number }) + (lang === "ja" ? "：" + m.title : "") : "";
+  $("mission").textContent = m ? Voice.screen(lang, m.kind, { number: m.kind === "quest" ? m.number - 16 : m.number }) + (lang === "ja" ? "：" + m.title : "") : r.intro ? Voice.text(lang, r.intro) : "";
   const cut = r.keys.findIndex((k) => k === "next" || k === "transfer_to");
   const first = cut < 0 ? r.keys : r.keys.slice(0, cut), rest = cut < 0 ? [] : r.keys.slice(cut);
   $("main").textContent = r.keys.length ? words(first) : Voice.screen(lang, r.status);
@@ -120,11 +120,12 @@ async function toggleMini() {
 function speak(force) {
   // The goal was just reached: same mission as before, and it was not done yet.
   const finished = previous && result.done && !previous.done && previous.mission === result.mission;
+  const intro = result.intro && result.keys[0] !== "accept_here" && (force || !previous || previous.intro !== result.intro) ? [result.intro] : [];
   previous = result;
   const joined = result.keys.join();
   if (!started || muted || (!force && !finished && joined === spokenKeys)) return;
   spokenKeys = joined;
-  if (result.keys.length) Voice.say(lang, finished ? ["goal_done", ...result.keys] : result.keys);
+  if (result.keys.length) Voice.say(lang, finished ? ["goal_done", ...result.keys] : [...intro, ...result.keys]);
   else Voice.stop();
 }
 
