@@ -43,7 +43,7 @@ pid = 7
 put(0x14000003C, 0x100, 4) put(0x140000108, 1, 4) put(0x140000150, 0x3DFF000, 4)
 run(1200) expect("other build", record.Description, "ZX GPS: this game version is not supported")
 put(0x140000108, 0x650A33FF, 4)
-run(1200) expect("title", record.Description, "ZX GPS: waiting for Rockman ZX (Japanese edition)")
+run(1200) expect("title", record.Description, "ZX GPS: waiting for ZX")
 expect("title", state(), "window.GPS_STATE = null;")
 
 put(0x142A00C20, 0x1428CCDC0, 8) put(0x1428B0D60, 0x140F72D70, 8) put(0x1428B0DC9, 1, 1)

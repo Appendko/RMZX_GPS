@@ -1,6 +1,6 @@
 # Rockman ZX in the Steam collection
 
-How Rockman ZX is stored in memory in *Mega Man Zero/ZX Legacy Collection* (Steam app 999020), **Japanese edition**. What the values mean is explained in [ram-map.md](ram-map.md).
+How Rockman ZX is stored in memory in *Mega Man Zero/ZX Legacy Collection* (Steam app 999020), **Japanese edition**. The English edition uses the same addresses and mode values (checked at the start of the first mission: position, area, door, pause, objective and flags). What the values mean is explained in [ram-map.md](ram-map.md).
 
 Everything here was found by reading only; the game's memory was never changed. Checked with `MZZXLC.exe` of 17,883,272 bytes, dated 2023-10-21. A game update can move every address, so `GPS.CT` checks the version first.
 
@@ -83,7 +83,7 @@ An area file starts with a count and offsets; the top bit marks a section packed
 
 ## Not tested
 
-- The English edition and Casual Scenario Mode
+- Casual Scenario Mode, and the English edition after the first door of the first mission
 - Finishing and reporting a mission
 - Boss fights other than one behind a lotus
 - Quests

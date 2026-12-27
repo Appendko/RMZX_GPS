@@ -13,7 +13,7 @@
 - Windows 上的 Chrome 或 Edge
 - 遊戲請自備（這裡不提供遊戲），以下兩種都可以：
   - **DS 版：** 日版 Rockman ZX 或美版 Mega Man ZX，使用 BizHawk **2.11**
-  - **Steam 版（僅限日文版）：** Mega Man Zero/ZX Legacy Collection，加上 [Cheat Engine](https://www.cheatengine.org/)（以 7.7 測試）
+  - **Steam 版（日文版或英文版）：** Mega Man Zero/ZX Legacy Collection，加上 [Cheat Engine](https://www.cheatengine.org/)（以 7.7 測試）
 
 請到 Releases 頁面下載 zip 並解壓縮，所有檔案都要放在同一個資料夾。
 
@@ -34,7 +34,7 @@ DS 下螢幕的右下角也會出現箭頭。圓圈表示你已經在門的位�
 2. 勾選 **ZX GPS** 旁邊的方框。旁邊的英文會顯示它正在等待什麼，或是已經在執行。
 3. 用 Chrome 或 Edge 開啟 `index.html`，按 **點一下開啟語音**。
 4. 想讓箭頭顯示在遊戲上面，請按 **箭頭小視窗**，再拖到你喜歡的位置。
-5. 開始洛克人 ZX 的**日文版**，接下任務。
+5. 開始洛克人 ZX，接下任務。
 
 這個 CT 只會讀取遊戲的記憶體，不會更動遊戲或存檔。在 Cheat Engine 選 **Table > Show Cheat Table Lua Script** 就能看到腳本內容。有些線上遊戲不允許使用 Cheat Engine，玩線上遊戲前請先把它關掉。
 
@@ -49,7 +49,8 @@ DS 下螢幕的右下角也會出現箭頭。圓圈表示你已經在門的位�
 
 ## 已知限制
 
-- 不支援 DS 歐版和 Steam 英文版。
+- 不支援 DS 歐版。
+- **Steam 英文版剛開始支援，測試還很少。** 目前只確認過第一個任務的開頭。
 - **DS 美版剛開始支援，測試還很少。** 目前只確認過幾個任務。
 - 請使用 BizHawk 2.11。其他版本（包括 2.11.1）還沒有測試過 GPS。
 - **Steam 版的測試比 BizHawk 版少。** 完成任務、大部分頭目戰和委託都還沒有在 Steam 版測試過。

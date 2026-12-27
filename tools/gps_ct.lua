@@ -1,4 +1,4 @@
--- ZX GPS for Mega Man Zero/ZX Legacy Collection (Steam), Rockman ZX, Japanese edition.
+-- ZX GPS for Mega Man Zero/ZX Legacy Collection (Steam), ZX, Japanese and English editions.
 -- Only reads the game. It writes one file, state.js, next to this table; index.html shows and speaks the way.
 -- Addresses are explained in docs/steam-collection.md. GPS.CT is built from tools/gps_ct.lua by tools/build_ct.py.
 
@@ -102,7 +102,7 @@ local function tick()
     attached = false
     return write("null", 0, 0)
   end
-  show(text == "null" and "waiting for Rockman ZX (Japanese edition)" or "running")
+  show(text == "null" and "waiting for ZX" or "running")
   stable = text == previous and stable + 1 or 0
   previous = text
   if stable < SETTLE_TICKS or scene then return end

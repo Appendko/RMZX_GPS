@@ -13,7 +13,7 @@ Many players get lost between areas. ZX GPS tells you which door to take next, w
 - Chrome or Edge on Windows
 - Your own copy of the game (not included), in one of these:
   - **DS:** Rockman ZX (Japan) or Mega Man ZX (USA), in BizHawk **2.11**
-  - **Steam, Japanese Edition only:** Mega Man Zero/ZX Legacy Collection, with [Cheat Engine](https://www.cheatengine.org/) (tested with 7.7)
+  - **Steam, Japanese or English Edition:** Mega Man Zero/ZX Legacy Collection, with [Cheat Engine](https://www.cheatengine.org/) (tested with 7.7)
 
 Download the zip from the Releases page and unpack it. Keep all the files in one folder.
 
@@ -34,7 +34,7 @@ To move, resize or turn off this arrow, or to make it guide you inside the area 
 2. Tick the box next to **ZX GPS**. The text beside it says what it is waiting for, or that it is running.
 3. Open `index.html` in Chrome or Edge and click **Click to start the voice**.
 4. For an arrow on top of the game, click **Arrow window** and drag it where you like.
-5. Start Rockman ZX, **Japanese Edition**, and accept a mission.
+5. Start Rockman ZX or Mega Man ZX and accept a mission.
 
 The table only reads the game's memory; it changes nothing in the game or your save. You can read its script in Cheat Engine with **Table > Show Cheat Table Lua Script**. Close Cheat Engine before you play online games, as some of them do not allow it.
 
@@ -49,7 +49,8 @@ These do not change the arrow on the DS screen.
 
 ## Known limits
 
-- The European DS version and the English Edition on Steam are not supported.
+- The European DS version is not supported.
+- **The English Edition on Steam is new and less tested.** Only the start of the first mission has been checked there.
 - **The US DS version is new and less tested.** Only a few missions have been checked there.
 - Use BizHawk 2.11. Other versions, 2.11.1 included, have not been tested with the GPS.
 - **Steam is less tested than BizHawk.** Finishing a mission, most boss fights and the quests have not been tested there.
