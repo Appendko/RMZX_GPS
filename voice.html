@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>ZX GPS voice script</title>
+<style>
+  body { margin: 0 auto; max-width: 900px; padding: 20px; font: 16px/1.5 "Segoe UI", "Yu Gothic UI", "Microsoft JhengHei UI", sans-serif; background: #f5f8f9; color: #10232e; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  .bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 14px 0; }
+  button, select { font: inherit; font-size: 14px; padding: 4px 11px; border: 1px solid #8aa5b3; border-radius: 5px; background: #fff; color: inherit; cursor: pointer; }
+  button:focus-visible, select:focus-visible { outline: 2px solid #b35c00; outline-offset: 2px; }
+  .wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; background: #fff; }
+  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid #d6e1e6; }
+  code { font-family: Consolas, monospace; font-size: 14px; }
+  .yes { color: #0b6b45; font-weight: 700; } .no { color: #7a8c96; } .old { color: #a34a00; }
+</style>
+</head>
+<body>
+<h1>Voice script</h1>
+<p>Record each line and save it in <code id="folder"></code> under the file name shown. MP3, WAV, OGG, M4A and WebM all work. Lines without a clip use the computer voice.</p>
+<div class="bar">
+  <select id="lang" aria-label="Language"></select>
+  <button id="check">Check clips again</button>
+  <button id="download">Download as spreadsheet</button>
+  <span id="count"></span>
+</div>
+<div class="wrap"><table><thead><tr><th>File name</th><th>Line</th><th>Clip</th><th></th></tr></thead><tbody id="lines"></tbody></table></div>
+<script src="data.js"></script>
+<script src="lang/languages.js"></script>
+<script src="voice.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const used = new Set(Object.keys(GPS_DATA.segments.segments).map((r) => r.split("#")[0]).filter((a) => a[0] !== "Z"));
+const keys = () => [...Object.keys(GPS_PACKS.en.spoken), ...Object.values(GPS_DATA.doors.areas).filter((a) => used.has(a)).map((a) => "area:" + a)];
+let run = 0;
+
+async function show() {
+  const code = $("lang").value, id = ++run;
+  $("folder").textContent = `audio/${code}/`;
+  Voice.clips = {};
+  $("lines").replaceChildren();
+  let found = 0;
+  const cells = keys().map((key) => {
+    const row = $("lines").insertRow();
+    const name = document.createElement("code");
+    name.textContent = Voice.fileName(key);
+    row.insertCell().append(name);
+    const line = row.insertCell();
+    line.textContent = Voice.text(code, key);
+    if (!key.startsWith("area:") && !(GPS_PACKS[code].spoken || {})[key]) { line.className = "old"; line.append(" (not translated)"); }
+    const clip = row.insertCell();
+    clip.textContent = "...";
+    const play = document.createElement("button");
+    play.textContent = "Play";
+    play.onclick = () => Voice.say(code, [key]);
+    row.insertCell().append(play);
+    return [key, clip];
+  });
+  await Promise.all(cells.map(async ([key, cell]) => {
+    const url = await Voice.findClip(code, key);
+    if (id !== run) return;
+    if (url) found++;
+    cell.textContent = url ? "Found" : "Computer voice";
+    cell.className = url ? "yes" : "no";
+  }));
+  if (id === run) $("count").textContent = `${found} of ${cells.length} clips found`;
+}
+
+$("download").onclick = () => {
+  const code = $("lang").value;
+  const csv = "\ufeff" + [["File name", "Line"], ...keys().map((k) => [Voice.fileName(k), Voice.text(code, k)])].map((r) => r.map((c) => `"${c.replace(/"/g, '""')}"`).join(",")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  a.download = `zx-gps-voice-${code}.csv`;
+  a.click();
+};
+Voice.load(() => {
+  for (const code of GPS_LANGUAGES) if (GPS_PACKS[code]) $("lang").add(new Option(GPS_PACKS[code].name, code));
+  const want = new URLSearchParams(location.search).get("lang");
+  if (GPS_PACKS[want]) $("lang").value = want;
+  $("lang").onchange = $("check").onclick = show;
+  show();
+});
+</script>
+</body>
+</html>

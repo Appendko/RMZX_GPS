@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>ZX GPS</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #06131f; color: #eaf6f6; font: 16px/1.4 "Segoe UI", "Yu Gothic UI", "Microsoft JhengHei UI", sans-serif; }
+  main { max-width: 640px; padding: 14px 18px; }
+  .row { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+  #here, #goal { font-size: 22px; font-weight: 700; }
+  #here { color: #5fe3d0; }
+  #goal { color: #ffb547; }
+  #mission, #steps { color: #9db7c4; font-size: 14px; }
+  #steps { margin-left: auto; }
+  #main { font-size: 30px; font-weight: 700; line-height: 1.25; min-height: 1.25em; }
+  #detail { font-size: 20px; min-height: 1.4em; color: #cfe3ea; }
+  #way { display: flex; gap: 16px; align-items: center; margin: 10px 0 4px; }
+  #compass { flex: none; width: 76px; height: 76px; color: #ffb547; }
+  #compass svg { display: block; width: 100%; height: 100%; }
+  footer { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  button, select { font: inherit; font-size: 14px; color: inherit; background: #12304a; border: 1px solid #2d5a7a; border-radius: 5px; padding: 5px 11px; cursor: pointer; }
+  button:focus-visible, select:focus-visible { outline: 2px solid #ffb547; outline-offset: 2px; }
+  #start { background: #ffb547; color: #1a1204; border-color: #ffb547; font-weight: 700; }
+  #warn { color: #ffb547; font-size: 14px; margin: 10px 0 0; }
+  [hidden] { display: none !important; }
+  /* The always-on-top window: everything grows with the window. */
+  body.mini { height: 100vh; padding: 3vmin 5vmin; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
+  .mini #goal { font-size: clamp(14px, 11vmin, 64px); }
+  .mini #way { margin: 0; gap: 5vmin; }
+  .mini #compass { width: 44vmin; height: 44vmin; }
+  .mini #main { font-size: clamp(14px, 12vmin, 72px); }
+  .mini #detail { font-size: clamp(12px, 8vmin, 48px); }
+</style>
+</head>
+<body>
+<main>
+  <div class="row"><span id="here"></span><span id="arrow">→</span><span id="goal"></span><span id="steps"></span></div>
+  <div id="mission"></div>
+  <div id="way">
+    <div id="compass" aria-hidden="true" hidden>
+      <svg viewBox="0 0 48 48" fill="currentColor"><path id="pointer" d="M24 4 42 24H31V44H17V24H6Z"/><circle id="spot" cx="24" cy="24" r="13" fill="none" stroke="currentColor" stroke-width="7"/></svg>
+    </div>
+    <div>
+      <div id="main" aria-live="polite"></div>
+      <div id="detail"></div>
+    </div>
+  </div>
+  <footer>
+    <button id="start"></button>
+    <button id="mute"></button>
+    <button id="repeat"></button>
+    <button id="float" hidden></button>
+    <select id="guide"><option value="route"></option><option value="full"></option></select>
+    <select id="lang" aria-label="Language"></select>
+  </footer>
+  <p id="warn" hidden></p>
+</main>
+<script src="data.js"></script>
+<script src="route.js"></script>
+<script src="lang/languages.js"></script>
+<script src="voice.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(k) { try { return localStorage.getItem("zxgps." + k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem("zxgps." + k, v); } catch {} },
+};
+const router = createRouter(GPS_DATA);
+let lang, guide = store.get("guide") === "full" ? "full" : "route", muted = store.get("muted") === "1", started = false, result = { status: "waiting", keys: [] }, spokenKeys = "", previous = null, waiting, mini = null;
+
+const words = (keys) => keys.map((k) => Voice.text(lang, k)).join(" ");
+
+function render() {
+  const r = result, m = r.mission;
+  $("here").textContent = r.here ? r.here + (r.hereKind ? " (" + Voice.text(lang, r.hereKind === "data" ? "data_room" : "transerver_room").replace(/[.。]$/, "") + ")" : "") : "";
+  $("goal").textContent = r.goal ? words(r.goal).replace(/[.。]$/, "") : "";
+  $("arrow").hidden = !r.goal;
+  $("steps").textContent = r.steps ? Voice.screen(lang, "steps", { steps: r.steps }) : "";
+  $("mission").textContent = m ? Voice.screen(lang, m.kind, { number: m.kind === "quest" ? m.number - 16 : m.number }) + (lang === "ja" ? "：" + m.title : "") : "";
+  const cut = r.keys.findIndex((k) => k === "next" || k === "transfer_to");
+  const first = cut < 0 ? r.keys : r.keys.slice(0, cut), rest = cut < 0 ? [] : r.keys.slice(cut);
+  $("main").textContent = r.keys.length ? words(first) : Voice.screen(lang, r.status);
+  $("detail").textContent = words(rest);
+  $("compass").hidden = r.arrow == null;
+  $("pointer").style.display = r.arrow === "here" ? "none" : "";
+  $("spot").style.display = r.arrow === "here" ? "" : "none";
+  $("pointer").setAttribute("transform", `rotate(${Number(r.arrow) || 0} 24 24)`);
+  $("start").textContent = Voice.screen(lang, "start");
+  $("start").hidden = started;
+  $("mute").textContent = Voice.screen(lang, muted ? "unmute" : "mute");
+  $("repeat").textContent = Voice.screen(lang, "repeat");
+  $("float").textContent = Voice.screen(lang, mini ? "float_close" : "float");
+  $("guide").setAttribute("aria-label", Voice.screen(lang, "guide"));
+  for (const o of $("guide").options) o.textContent = Voice.screen(lang, "guide_" + o.value);
+  $("guide").value = guide;
+  $("warn").textContent = Voice.screen(lang, "no_voice");
+  $("warn").hidden = !!Voice.computerVoice(lang);
+  if (mini) drawMini();
+}
+
+// A small always-on-top window with a copy of the goal, the arrow and the words.
+function drawMini() {
+  mini.document.documentElement.lang = lang;
+  mini.document.body.replaceChildren(...["goal", "way"].map((id) => mini.document.importNode($(id), true)));
+}
+
+async function toggleMini() {
+  if (mini) return mini.close();
+  const w = await documentPictureInPicture.requestWindow({ width: 380, height: 200 });
+  mini = w;
+  w.document.title = document.title;
+  w.document.head.append(w.document.importNode(document.querySelector("style"), true));
+  w.document.body.className = "mini";
+  w.addEventListener("pagehide", () => { mini = null; render(); });
+  render();
+}
+
+function speak(force) {
+  // The goal was just reached: same mission as before, and it was not done yet.
+  const finished = previous && result.done && !previous.done && previous.mission === result.mission;
+  previous = result;
+  const joined = result.keys.join();
+  if (!started || muted || (!force && !finished && joined === spokenKeys)) return;
+  spokenKeys = joined;
+  if (result.keys.length) Voice.say(lang, finished ? ["goal_done", ...result.keys] : result.keys);
+  else Voice.stop();
+}
+
+function poll() {
+  const s = document.createElement("script");
+  s.src = "state.js?t=" + Date.now();
+  s.onload = () => {
+    s.remove();
+    const now = router.navigate(window.GPS_STATE, guide);
+    if (JSON.stringify(now) !== JSON.stringify(result)) {
+      const phrase = (r) => [r.mission && r.mission.number, r.done, r.keys].join();
+      const changed = phrase(now) !== phrase(result);
+      result = now;
+      render();
+      // The arrow turns at once. The voice waits, so a short jump does not make it talk.
+      if (changed) { clearTimeout(waiting); waiting = setTimeout(speak, 300); }
+    }
+  };
+  s.onerror = () => s.remove();
+  document.head.append(s);
+}
+
+function setLang(code) {
+  lang = GPS_PACKS[code] ? code : "en";
+  document.documentElement.lang = lang;
+  $("lang").value = lang;
+  store.set("lang", lang);
+  render();
+  speak(true);
+}
+
+Voice.load(() => {
+  for (const code of GPS_LANGUAGES) if (GPS_PACKS[code]) $("lang").add(new Option(GPS_PACKS[code].name, code));
+  const auto = GPS_LANGUAGES.find((c) => navigator.language.toLowerCase().startsWith(c.toLowerCase()));
+  setLang(new URLSearchParams(location.search).get("lang") || store.get("lang") || auto || "en");
+  $("lang").onchange = (e) => setLang(e.target.value);
+  $("guide").onchange = (e) => { guide = e.target.value; store.set("guide", guide); result = router.navigate(window.GPS_STATE, guide); render(); speak(); };
+  $("start").onclick = () => { started = true; render(); speak(true); };
+  $("mute").onclick = () => { muted = !muted; store.set("muted", muted ? "1" : "0"); if (muted) Voice.stop(); render(); if (!muted) speak(true); };
+  $("repeat").onclick = () => { started = true; render(); speak(true); };
+  $("float").hidden = !("documentPictureInPicture" in window);
+  $("float").onclick = toggleMini;
+  speechSynthesis.onvoiceschanged = render;
+  poll();
+  setInterval(poll, 50);
+});
+</script>
+</body>
+</html>

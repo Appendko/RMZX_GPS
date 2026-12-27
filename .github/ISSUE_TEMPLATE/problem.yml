@@ -1,0 +1,37 @@
+name: Problem report
+description: A wrong direction, a missing voice, or something that does not start
+body:
+  - type: markdown
+    attributes:
+      value: "English, 日本語 or 繁體中文. Please do not attach the game or a link to it."
+  - type: dropdown
+    id: version
+    attributes:
+      label: Which game version?
+      options:
+        - DS, BizHawk 2.11
+        - Steam, Cheat Engine
+    validations:
+      required: true
+  - type: input
+    id: place
+    attributes:
+      label: Mission and area
+      placeholder: Mission 5, in E-3
+    validations:
+      required: true
+  - type: textarea
+    id: said
+    attributes:
+      label: What did the GPS say or show?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What is the right way, or what did you expect?
+  - type: textarea
+    id: state
+    attributes:
+      label: Contents of state.js (optional, helps a lot)
+      description: Open state.js from the ZX GPS folder in Notepad while the problem is on screen. It holds only your place and progress in the game.

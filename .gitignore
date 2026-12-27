@@ -1,0 +1,22 @@
+# Never share: other people's maps, the emulator, the game and saves
+ref/
+emu/
+*.nds
+*.State
+*.SaveRAM
+*.sav
+*.dmp
+
+# Working notes, not published
+private/
+
+# Built release files
+dist/
+
+# Made while running
+state.js
+__pycache__/
+*.pyc
+
+# Personal settings
+.claude/
