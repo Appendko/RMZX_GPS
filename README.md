@@ -50,7 +50,7 @@ These do not change the arrow on the DS screen.
 ## Known limits
 
 - The European DS version and the English Edition on Steam are not supported.
-- **The US DS version is new and less tested.** Only mission 1 has been played there.
+- **The US DS version is new and less tested.** Only a few missions have been checked there.
 - Use BizHawk 2.11. Other versions, 2.11.1 included, have not been tested with the GPS.
 - **Steam is less tested than BizHawk.** Finishing a mission, most boss fights and the quests have not been tested there.
 - Quests 2 to 6, 8 to 14, 18 and 20 have not been checked by completing them.
