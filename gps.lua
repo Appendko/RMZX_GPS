@@ -1,4 +1,4 @@
--- Rockman ZX (JP), BizHawk 2.11. Draws an arrow on the DS bottom screen and writes state.js for index.html.
+-- Rockman ZX (Japan) and Mega Man ZX (USA), BizHawk 2.11. Draws an arrow on the DS bottom screen and writes state.js for index.html.
 -- Addresses are explained in docs/ram-map.md.
 
 -- Settings
@@ -10,24 +10,46 @@ local ARROW_SIZE = 13        -- from the middle to the tip
 local OUT = "state.js" -- BizHawk runs a script inside the script's own folder
 local RAM = "Main RAM"
 local SETTLE_FRAMES = 5 -- the game updates area and position on different frames
-local PLAYING = 0x0204B4AD -- game mode; the title screen and its demos use another value
+-- By game code. "mode" is the game mode in play; the title screen and its demos use another value.
+-- In the US version everything the GPS reads is 0x400 further on.
+local VERSIONS = { ARZJ = { mode = 0x0204B4AD, shift = 0 }, ARZE = { mode = 0x0204BD65, shift = 0x400 } }
+local HEADER = 0x3FFE0C -- the game code, copied from the cartridge
 local ORANGE, DARK = 0xFFFFB547, 0xFF06131F
 
+local shift, warned = 0, false
+local function u8(address) return memory.readbyte(address + shift, RAM) end
+local function u32(address) return memory.read_u32_le(address + shift, RAM) end
+
+local function gameCode()
+  local c = {}
+  for i = 0, 3 do c[i + 1] = string.char(memory.readbyte(HEADER + i, RAM)) end
+  return table.concat(c)
+end
+
 local function player() -- live position in tiles
-  return memory.read_u32_le(0x14F764, RAM) / 4096, memory.read_u32_le(0x14F768, RAM) / 4096
+  return u32(0x14F764) / 4096, u32(0x14F768) / 4096
 end
 
 -- Everything except the live position; nil on the title screen and in its demos.
 local function read()
-  if memory.read_u32_le(0x14FCF4, RAM) ~= PLAYING then return nil end
-  local active = memory.readbyte(0x10422B, RAM)
+  local version = VERSIONS[gameCode()]
+  if not version then
+    if not warned and emu.framecount() > 600 then
+      warned = true
+      print("ZX GPS: this is not the Japanese or US version of the game.")
+    end
+    return nil
+  end
+  shift = version.shift
+  if u32(0x14FCF4) ~= version.mode then return nil end
+  local active = u8(0x10422B)
   local flags = {}
-  for i = 0, 95 do flags[#flags + 1] = string.format("%02x", memory.readbyte(0x1041CC + i, RAM)) end
+  for i = 0, 95 do flags[#flags + 1] = string.format("%02x", u8(0x1041CC + i)) end
   return {
-    area = memory.readbyte(0x14F864, RAM), label = memory.readbyte(0x14F868, RAM),
-    x = memory.read_u32_le(0x14F85C, RAM) / 4096, y = memory.read_u32_le(0x14F860, RAM) / 4096,
+    area = u8(0x14F864), label = u8(0x14F868),
+    x = u32(0x14F85C) / 4096, y = u32(0x14F860) / 4096,
     kind = (active & 2 ~= 0) and "mission" or (active & 4 ~= 0) and "quest" or "",
-    objective = memory.read_u32_le(0x1042AC, RAM), flags = table.concat(flags),
+    objective = u32(0x1042AC), flags = table.concat(flags),
   }
 end
 
@@ -79,7 +101,7 @@ while true do
   local state = read()
   local now = text(state)
   -- 0 in story scenes, conversations and fades: the player cannot move, so keep the last instruction
-  local scene = state and memory.readbyte(0x14F269, RAM) == 0
+  local scene = state and u8(0x14F269) == 0
   local px, py = player()
   stable = now == previous and stable + 1 or 0
   previous = now

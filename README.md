@@ -2,7 +2,7 @@
 
 **English** | [日本語](README.ja.md) | [繁體中文](README.zh-TW.md)
 
-A car-style GPS for **Rockman ZX**. It reads where you are in the game, then shows and speaks the way to your mission's area.
+A car-style GPS for **Rockman ZX / Mega Man ZX**. It reads where you are in the game, then shows and speaks the way to your mission's area.
 
 Many players get lost between areas. ZX GPS tells you which door to take next, with an arrow that turns as you move.
 
@@ -11,9 +11,9 @@ Many players get lost between areas. ZX GPS tells you which door to take next, w
 ## You need
 
 - Chrome or Edge on Windows
-- Rockman ZX, **Japanese version** (your own copy; the game is not included), in one of these:
-  - **DS game** in BizHawk **2.11**
-  - **Steam:** Mega Man Zero/ZX Legacy Collection, with [Cheat Engine](https://www.cheatengine.org/) (tested with 7.7)
+- Your own copy of the game (not included), in one of these:
+  - **DS:** Rockman ZX (Japan) or Mega Man ZX (USA), in BizHawk **2.11**
+  - **Steam, Japanese Edition only:** Mega Man Zero/ZX Legacy Collection, with [Cheat Engine](https://www.cheatengine.org/) (tested with 7.7)
 
 Download the zip from the Releases page and unpack it. Keep all the files in one folder.
 
@@ -49,7 +49,8 @@ These do not change the arrow on the DS screen.
 
 ## Known limits
 
-- Only the Japanese version of the game works. The US and European versions are not supported.
+- The European DS version and the English Edition on Steam are not supported.
+- **The US DS version is new and less tested.** Only mission 1 has been played there.
 - Use BizHawk 2.11. Other versions, 2.11.1 included, have not been tested with the GPS.
 - **Steam is less tested than BizHawk.** Finishing a mission, most boss fights and the quests have not been tested there.
 - Quests 2 to 6, 8 to 14, 18 and 20 have not been checked by completing them.

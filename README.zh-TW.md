@@ -11,9 +11,9 @@
 ## 需要準備
 
 - Windows 上的 Chrome 或 Edge
-- 洛克人 ZX **日文版**（請自備，這裡不提供遊戲），以下兩種都可以：
-  - **DS 版：** 使用 BizHawk **2.11**
-  - **Steam 版：** Mega Man Zero/ZX Legacy Collection，加上 [Cheat Engine](https://www.cheatengine.org/)（以 7.7 測試）
+- 遊戲請自備（這裡不提供遊戲），以下兩種都可以：
+  - **DS 版：** 日版 Rockman ZX 或美版 Mega Man ZX，使用 BizHawk **2.11**
+  - **Steam 版（僅限日文版）：** Mega Man Zero/ZX Legacy Collection，加上 [Cheat Engine](https://www.cheatengine.org/)（以 7.7 測試）
 
 請到 Releases 頁面下載 zip 並解壓縮，所有檔案都要放在同一個資料夾。
 
@@ -49,7 +49,8 @@ DS 下螢幕的右下角也會出現箭頭。圓圈表示你已經在門的位�
 
 ## 已知限制
 
-- 只支援日文版，不支援美版和歐版。
+- 不支援 DS 歐版和 Steam 英文版。
+- **DS 美版剛開始支援，測試還很少。** 目前只實際玩過任務 1。
 - 請使用 BizHawk 2.11。其他版本（包括 2.11.1）還沒有測試過 GPS。
 - **Steam 版的測試比 BizHawk 版少。** 完成任務、大部分頭目戰和委託都還沒有在 Steam 版測試過。
 - 委託 2～6、8～14、18、20 還沒有實際完成來確認。

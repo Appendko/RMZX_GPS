@@ -4,7 +4,9 @@ How the game stores rooms, doors and missions. Found and tested in BizHawk 2.11 
 
 - Addresses are as the game sees them. In BizHawk's "Main RAM" domain, subtract `0x02000000`.
 - Values are little-endian.
-- The US version was not checked. Expect different addresses.
+- **US version (Mega Man ZX, ARZE):** the values under "Where the player is", "Is the game being played", "Missions" and "Event flags" are `0x400` further on, for example flags at `0x021045CC`. The game mode is `0x0204BD65` in play and `0x0204CFB1` on the title screen. Flag numbers, areas, doors and object places are the same. The tables and code are also elsewhere, but not by the same distance. Checked 2026-12-27 by comparing both ROMs and by playing mission 1.
+- The game code is at `0x023FFE0C` while the game runs.
+- The European version was not checked.
 
 **Evidence:** *Confirmed* = changed or walked in the running game and seen on screen. *Code* = read or run from the game's own code. *Observed* = consistent in RAM samples only.
 

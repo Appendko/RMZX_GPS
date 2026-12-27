@@ -9,7 +9,8 @@ body:
     attributes:
       label: Which game version?
       options:
-        - DS, BizHawk 2.11
+        - DS Japan, BizHawk 2.11
+        - DS USA, BizHawk 2.11
         - Steam, Cheat Engine
     validations:
       required: true
